@@ -1,0 +1,89 @@
+version: '3.8'
+
+# Database Health Monitor for *arr Services
+# This service monitors SQLite databases and auto-restores from backup on corruption
+# Designed to run as standalone containers on a Docker Swarm manager node
+
+services:
+  sonarr-db-monitor:
+    image: loopey/arr-db-monitor:latest
+    container_name: sonarr-db-monitor
+    restart: unless-stopped
+    environment:
+      - TZ=US/Mountain
+      - DB_PATH=/config/sonarr.db
+      - BACKUP_DIR=/config/Backups/scheduled
+      - SERVICE_NAME=sonarr
+      - MAX_RETRIES=3
+      # Optional: Webhook for Discord/Slack notifications
+      - WEBHOOK_URL=https://discord.com/api/webhooks/1456210742394097674/WhbR7htSVvZCM3V_0FCOIONX7emIfo0OnOh5pvS6BcpW6PkNgqe3t-63rGBVK3tDm5jc
+    volumes:
+      # Mount Sonarr config directory (read-write for restoration)
+      - /mnt/cylon.overlord/Containers/sonarr/config:/config
+    # Health check runs every 30 minutes
+    healthcheck:
+      test: ["CMD", "sh", "-c", "/usr/local/bin/health-check.sh"]
+      interval: 30m
+      timeout: 30s
+      retries: 3
+      start_period: 30s
+
+  radarr-db-monitor:
+    image: loopey/arr-db-monitor:latest
+    container_name: radarr-db-monitor
+    restart: unless-stopped
+    environment:
+      - TZ=US/Mountain
+      - DB_PATH=/config/radarr.db
+      - BACKUP_DIR=/config/Backups/scheduled
+      - SERVICE_NAME=radarr
+      - MAX_RETRIES=3
+      - WEBHOOK_URL=https://discord.com/api/webhooks/1456210742394097674/WhbR7htSVvZCM3V_0FCOIONX7emIfo0OnOh5pvS6BcpW6PkNgqe3t-63rGBVK3tDm5jc
+    volumes:
+      - /mnt/cylon.overlord/Containers/radarr/config:/config
+    healthcheck:
+      test: ["CMD", "sh", "-c", "/usr/local/bin/health-check.sh"]
+      interval: 30m
+      timeout: 30s
+      retries: 3
+      start_period: 30s
+
+  lidarr-db-monitor:
+    image: loopey/arr-db-monitor:latest
+    container_name: lidarr-db-monitor
+    restart: unless-stopped
+    environment:
+      - TZ=US/Mountain
+      - DB_PATH=/config/lidarr.db
+      - BACKUP_DIR=/config/Backups/scheduled
+      - SERVICE_NAME=lidarr
+      - MAX_RETRIES=3
+      - WEBHOOK_URL=https://discord.com/api/webhooks/1456210742394097674/WhbR7htSVvZCM3V_0FCOIONX7emIfo0OnOh5pvS6BcpW6PkNgqe3t-63rGBVK3tDm5jc
+    volumes:
+      - /mnt/cylon.overlord/Containers/lidarr/config:/config
+    healthcheck:
+      test: ["CMD", "sh", "-c", "/usr/local/bin/health-check.sh"]
+      interval: 30m
+      timeout: 30s
+      retries: 3
+      start_period: 30s
+
+  bazarr-db-monitor:
+    image: loopey/arr-db-monitor:latest
+    container_name: bazarr-db-monitor
+    restart: unless-stopped
+    environment:
+      - TZ=US/Mountain
+      - DB_PATH=/config/db/bazarr.db
+      - BACKUP_DIR=/config/backup
+      - SERVICE_NAME=bazarr
+      - MAX_RETRIES=3
+      - WEBHOOK_URL=https://discord.com/api/webhooks/1456210742394097674/WhbR7htSVvZCM3V_0FCOIONX7emIfo0OnOh5pvS6BcpW6PkNgqe3t-63rGBVK3tDm5jc
+    volumes:
+      - /mnt/cylon.overlord/Containers/bazarr/config:/config
+    healthcheck:
+      test: ["CMD", "sh", "-c", "/usr/local/bin/health-check.sh"]
+      interval: 30m
+      timeout: 30s
+      retries: 3
+      start_period: 30s
